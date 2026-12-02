@@ -28,12 +28,19 @@ function s.flipopactive(e, tp, eg, ep, ev, re, r, rp)
 end
 
 function s.flipconpassive(e, tp, eg, ep, ev, re, r, rp)
-    return Duel.GetFlagEffect(tp, id) == 0 and Duel.GetCurrentChain() == 0
+    return Duel.GetFlagEffect(tp, id) < 2 and Duel.GetCurrentChain() == 0
 end
 
 function s.flipoppassive(e, tp, eg, ep, ev, re, r, rp)
     Duel.RegisterFlagEffect(tp, id, 0, 0, 0)
     Duel.Hint(HINT_SKILL_FLIP, tp, id|(1 << 32))
+
+    if Duel.GetFlagEffect(tp, id) == 2 then
+        Duel.Hint(HINT_SKILL_REMOVE,tp, id)
+        Duel.Hint(HINT_SKILL,tp,id)
+        Duel.Hint(HINT_SKILL_FLIP, tp, id|(1 << 32))
+        return
+    end
     local c = e:GetHandler()
 
     Duel.Recover(1-tp, 4000, REASON_RULE)
@@ -98,14 +105,7 @@ function s.flipoppassive(e, tp, eg, ep, ev, re, r, rp)
     e7:SetOperation(s.completetagfusion)
     Duel.RegisterEffect(e7,tp)
 
-    -- flip again on ep to fix visul bug
-    local e8 = Effect.CreateEffect(c)
-    e8:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_CONTINUOUS)
-    e8:SetCode(EVENT_PHASE+PHASE_END)
-    e8:SetCondition(function() return Duel.GetTurnCount() ==1 end)
-    e8:SetOperation(function (e,tp) Duel.Hint(HINT_SKILL_FLIP, tp, id|(1 << 32)) end)
-    e8:SetCountLimit(1)
-    Duel.RegisterEffect(e8, tp)
+
 end
 
 function s.nongladbeastfilter(c)
@@ -267,7 +267,7 @@ function s.m2swapop(e,tp,eg,ep,ev,re,r,rp)
     Duel.TagSwap(tp)
 end
 
-function s.completestarseraphs(e,tp,eg,ep,ev,re,r,rp)
+function s.completetagfusion(e,tp,eg,ep,ev,re,r,rp)
         local num=Duel.GetMatchingGroupCount(Card.IsCode, tp, LOCATION_EXTRA, 0, nil, 94905343)
         if 1>num then
             for i=1, 1-num do
